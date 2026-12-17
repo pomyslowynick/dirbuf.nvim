@@ -29,6 +29,14 @@ local CONFIG_SPEC = {
       end
     end,
   },
+  show_details = {
+    default = false,
+    check = function(val)
+      if type(val) ~= "boolean" then
+        return "must be boolean, received " .. type(val)
+      end
+    end,
+  },
   sort_order = {
     default = sort_default,
     check = function(val)

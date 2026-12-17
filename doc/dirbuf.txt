@@ -56,6 +56,10 @@ Buffer-local (filetype=dirbuf) ~
     <Plug>(dirbuf_toggle_hide)
     gh              Toggles whether hidden files (i.e. dot files) are
                     displayed.
+    <Plug>(dirbuf_toggle_details)
+    gl              Toggles display of each entry's last modified time and
+                    size. These are drawn as virtual text and are never part
+                    of the buffer, so they do not affect |:DirbufSync|.
     <Plug>(dirbuf_history_forward)
                     Moves forward [count] times in the directory buffer
                     history.
@@ -98,6 +102,7 @@ dirbuf.setup({opts})                                            *dirbuf.setup()*
         require("dirbuf").setup {
             hash_padding = 2,
             show_hidden = true,
+            show_details = false,
             sort_order = "default",
             write_cmd = "DirbufSync",
         }
@@ -123,6 +128,12 @@ OPTIONS                                                         *dirbuf-options*
     Whether Dirbuf should display hidden files (i.e. "dot files") by default
     when opening new directory buffers. This can be changed locally per-buffer
     with the `gh` mapping.
+
+|show_details| (default: `false`)
+    Whether Dirbuf should display each entry's last modified time and size by
+    default when opening new directory buffers. This can be changed locally
+    per-buffer with the `gl` mapping. Highlighted with `DirbufDetails`, which
+    links to `Comment` by default.
 
 |sort_order| (default: `"default"`)
     What order Dirbuf should sort the directory buffer in when it is created

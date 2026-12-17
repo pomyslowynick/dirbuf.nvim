@@ -4,6 +4,9 @@ endif
 if !hasmapto('<Plug>(dirbuf_toggle_hide)')
   nmap <buffer> gh <Plug>(dirbuf_toggle_hide)
 endif
+if !hasmapto('<Plug>(dirbuf_toggle_details)')
+  nmap <buffer> gl <Plug>(dirbuf_toggle_details)
+endif
 if !hasmapto('<Plug>(dirbuf_up)')
   nmap <buffer> - <Plug>(dirbuf_up)
 endif

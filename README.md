@@ -50,6 +50,7 @@ up a directory buffer, overriding Netrw.
 Inside a directory buffer, there are the following keybindings:
 * `<CR>`: Open the file or directory at the cursor.
 * `gh`: Toggle showing hidden files (i.e. dot files).
+* `gl`: Toggle showing last modified time and size.
 * `-`: Open parent directory.
 
 See `:help dirbuf.txt` for more info.
@@ -64,6 +65,7 @@ default values listed.
 require("dirbuf").setup {
     hash_padding = 2,
     show_hidden = true,
+    show_details = false,
     sort_order = "default",
     write_cmd = "DirbufSync",
 }

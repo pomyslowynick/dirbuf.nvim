@@ -10,6 +10,53 @@ local M = {}
 local CURRENT_BUFFER = 0
 local CURRENT_WINDOW = 0
 
+local DETAILS_NS = api.nvim_create_namespace("dirbuf_details")
+api.nvim_set_hl(0, "DirbufDetails", { link = "Comment", default = true })
+
+local function human_size(bytes)
+  local units = { "B", "K", "M", "G", "T" }
+  local i = 1
+  while bytes >= 1024 and i < #units do
+    bytes = bytes / 1024
+    i = i + 1
+  end
+  if i == 1 then
+    return string.format("%d%s", bytes, units[i])
+  end
+  return string.format("%.1f%s", bytes, units[i])
+end
+
+-- Draw mtime and size for each entry as inline virtual text before the
+-- filename. Virtual text is not part of the buffer, so parse_line and sync
+-- never see it.
+local function draw_details(buf, fs_entries)
+  api.nvim_buf_clear_namespace(buf, DETAILS_NS, 0, -1)
+  if not vim.b[buf].dirbuf_show_details then
+    return
+  end
+  local col = #"#" + buffer.HASH_LEN + #"\t"
+  for idx, fs_entry in ipairs(fs_entries) do
+    local stat = vim.uv.fs_lstat(fs_entry.path)
+    local text
+    if stat == nil then
+      text = string.rep("?", 16) .. "  " .. string.format("%6s", "?")
+    else
+      local size = stat.type == "directory" and "-" or human_size(stat.size)
+      text = os.date("%Y-%m-%d %H:%M", stat.mtime.sec) .. "  " .. string.format("%6s", size)
+    end
+    api.nvim_buf_set_extmark(buf, DETAILS_NS, idx - 1, col, {
+      virt_text = { { text .. "  ", "DirbufDetails" } },
+      virt_text_pos = "inline",
+      -- Text typed at the start of the name goes after the details
+      right_gravity = false,
+      -- Hide details when their line is deleted instead of letting them
+      -- slide onto a neighbouring line
+      invalidate = true,
+      undo_restore = false,
+    })
+  end
+end
+
 function M.setup(opts)
   local errors = config.update(opts)
   if #errors == 1 then
@@ -62,6 +109,7 @@ local function fill_dirbuf(on_fname)
   api.nvim_buf_set_lines(CURRENT_BUFFER, 0, -1, true, buf_lines)
   vim.bo.undolevels = undolevels
   vim.b.dirbuf = fs_entries
+  draw_details(api.nvim_get_current_buf(), fs_entries)
 
   vim.bo.tabstop = #"#" + buffer.HASH_LEN + config.get("hash_padding")
   api.nvim_win_set_cursor(CURRENT_WINDOW, { fname_line or 1, #"#" + buffer.HASH_LEN + #"\t" })
@@ -125,6 +173,9 @@ function M.init_dirbuf(history, history_index, update_history, from_path)
   -- Set "dirbuf_show_hidden" to default if it is unset
   if vim.b.dirbuf_show_hidden == nil then
     vim.b.dirbuf_show_hidden = config.get("show_hidden")
+  end
+  if vim.b.dirbuf_show_details == nil then
+    vim.b.dirbuf_show_details = config.get("show_details")
   end
 
   if altbuf ~= -1 then
@@ -380,6 +431,15 @@ function M.toggle_hide()
     api.nvim_err_writeln(err)
     return
   end
+end
+
+function M.toggle_details()
+  if vim.bo.filetype ~= "dirbuf" then
+    api.nvim_err_writeln("Operation only supports 'filetype=dirbuf'")
+    return
+  end
+  vim.b.dirbuf_show_details = not vim.b.dirbuf_show_details
+  draw_details(api.nvim_get_current_buf(), vim.b.dirbuf)
 end
 
 return M
