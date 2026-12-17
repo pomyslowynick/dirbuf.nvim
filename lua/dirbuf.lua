@@ -183,8 +183,10 @@ function M.open(path)
   -- Sanity check: If we're not in the file we just edited, something went
   -- wrong. This can happen if someone has `:set nohidden confirm`,
   -- accidentally opens dirbuf, and hits escape at the save prompt. The edit
-  -- "fails" without raising an error
-  if api.nvim_buf_get_name(CURRENT_BUFFER) ~= path then
+  -- "fails" without raising an error.
+  -- Normalize the buffer name too: Neovim 0.13+ keeps a trailing slash on
+  -- directory buffer names, while `path` has had it stripped.
+  if normalize_path(api.nvim_buf_get_name(CURRENT_BUFFER)) ~= path then
     return
   end
   M.init_dirbuf(history, history_index, true, from_path)
